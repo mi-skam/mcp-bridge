@@ -255,6 +255,22 @@ zot --ext .
 
 `zot --ext .` shadows an installed extension of the same name for one session without copying it. `make install` removes/reinstalls from the checkout and refuses installed-directory use, uncommitted changes, or unpushed commits. To run compiled source instead, build with `go build -o mcp-bridge .`, set `extension.json`'s `exec` to `./mcp-bridge`, and remove its `args`.
 
+### Release
+
+Releases are made by hand; no CI runs. Bump the version in `version.go` and
+`extension.json` (the version test checks they agree), add the entry to
+`CHANGELOG.md`, commit, then:
+
+```sh
+go vet ./... && go test ./...
+git tag -a vX.Y.Z -m "mcp-bridge X.Y.Z" && git push origin vX.Y.Z
+GITEA_TOKEN=<Forgejo token with write:repository> goreleaser release --clean
+```
+
+goreleaser (v2) builds linux/amd64, linux/arm64 and darwin/arm64 and attaches
+the archives and `checksums.txt` to the tag's Forgejo release; its API and
+download URLs are pinned in `.goreleaser.yaml`.
+
 ## License
 
 MIT
